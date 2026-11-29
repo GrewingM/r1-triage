@@ -1,0 +1,4 @@
+# Left out of the ClawHub package: manual install helpers stay on GitHub,
+# and ClawHub publishes every skill as MIT-0.
+contrib/
+LICENSE
