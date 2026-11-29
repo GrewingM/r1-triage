@@ -62,9 +62,13 @@ wrong layer.
    `gateway health` and `agents list`. It changes nothing and sends no prompt.
 3. Only if the read-only run passes every server check but the R1 still fails,
    offer the live probe and run it **only after the operator agrees**:
-   `PROBE=1 bash {baseDir}/triage.sh`. Tell them first that it opens one short
-   ACP session through the gateway and sends one test prompt ("pong"), which
-   spends one model turn and leaves a session record on the gateway.
+   `PROBE=1 bash {baseDir}/triage.sh`. Tell them first that it opens an ACP
+   connection through the same `openclaw` binary the R1 uses and sends one test
+   prompt ("Reply with the single word: pong"), which spends one model turn and
+   leaves a session record on the gateway. If the multi-agent wrapper is
+   installed, that binary pins every ACP connection to the R1's session key
+   (`agent:<id>:rabbit-r1`), so the test prompt and its reply also appear in the
+   R1 agent's conversation history; it is not an isolated session.
 4. Read the VERDICT line and report it in plain language, with the one action
    that follows. Mention `[WARN]` lines briefly even when the verdict is not
    server-side; they are latent faults.

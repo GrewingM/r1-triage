@@ -13,6 +13,10 @@ In response to the ClawHub security audit of 2.1.1.
   model turn). SKILL.md tells the agent to offer it only when the read-only run
   is inconclusive and to run it only after the operator agrees. If you relied on
   the probe running by default, set `PROBE=1`.
+- The docs no longer call the probe an isolated session. It uses the same
+  `openclaw` binary as the R1, and with the multi-agent wrapper that means the
+  R1's session key: the test prompt and reply appear in the R1 agent's history.
+  The consent text in SKILL.md says so.
 - SKILL.md: the agent only diagnoses. It reports fixes (restarts, re-registering,
   installing the unit or the wrapper, anything with `sudo`) to the operator and
   never runs them itself.

@@ -3,7 +3,9 @@
 #
 # Read-only by default: makes no changes, restarts nothing, sends no prompt.
 # The one exception is opt-in: PROBE=1 runs the live ACP probe (check 5), which
-# opens one short ACP session through the gateway and sends one test prompt.
+# connects through the same openclaw binary as the R1 and sends one test prompt. With the
+# multi-agent wrapper, that binary pins the R1's session key, so the prompt and reply also
+# land in the R1 agent's history.
 # Exit code is always 0 — read the VERDICT line.
 #
 # Usage:  bash triage.sh            (press PTT on the R1 first, then run)

@@ -144,7 +144,10 @@ plain language.
 Read-only by default: no restarts, no config changes, nothing sent anywhere.
 The one exception is the ACP probe, which is off unless you set `PROBE=1`: it
 sends a single short prompt through your own gateway to your own model (one
-isolated session, one turn) and leaves that session's record on the gateway.
+turn) and leaves a session record on the gateway. It goes through the same
+`openclaw` binary the R1 uses: with the multi-agent wrapper installed, that
+pins it to the R1's session key, so the prompt and the reply also show up in
+the R1 agent's conversation history.
 The skill tells the assistant to run it only after you agree, and to report
 fixes to you instead of running them (no `sudo`, no restarts, no installs). The skill instructions explicitly tell the assistant **not**
 to restart the gateway as a first move, because that is the common wrong reflex
