@@ -2,6 +2,15 @@
 
 All notable changes to r1-triage. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [2.1.1] - 2026-11-29
+
+### Fixed
+- **SKILL.md pointed the agent at `{skill_dir}/triage.sh`.** OpenClaw's placeholder is `{baseDir}`, so a copy installed anywhere other than `~/r1-triage` (for example from ClawHub) could not find the script.
+
+### Added
+- OpenClaw metadata in SKILL.md: Linux only; needs `bash`, `systemctl` and `python3`; the optional settings (`PROBE`, `PROBE_TIMEOUT`, `OPENCLAW_BIN`, `RABBIT_DIR`, `IDLE_OK_SECONDS`, `LIVE_MAX_AGE`) declared as `envVars`; `allowed-tools: ["exec"]`; the homepage.
+- `.clawhubignore`: the ClawHub package leaves out `contrib/` and `LICENSE` (ClawHub publishes every skill as MIT-0). SKILL.md and the fix hints printed by the script now point to `contrib/` on GitHub.
+
 ## [2.1.0] - 2026-11-12
 
 Tested against OpenClaw 2026.9.4, rabbit-agent 0.1.17, rabbitOS 2.3.

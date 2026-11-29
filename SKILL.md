@@ -7,6 +7,35 @@ description: >
   ends, "not responding", "unable to connect", or asks to check the rabbit.
   Runs a read-only triage script and interprets the verdict: server-side fault
   vs Rabbit cloud/device fault, with the specific next action.
+version: 2.1.1
+allowed-tools: ["exec"]
+user-invocable: true
+metadata:
+  openclaw:
+    emoji: "🐇"
+    homepage: https://github.com/GrewingM/r1-triage
+    os: ["linux"]
+    requires:
+      bins: ["bash", "systemctl", "python3"]
+    envVars:
+      - name: PROBE
+        required: false
+        description: "Set to 0 to skip the ACP probe, which spends one model turn. Default 1."
+      - name: PROBE_TIMEOUT
+        required: false
+        description: "Seconds to wait for the ACP probe. Default 60."
+      - name: OPENCLAW_BIN
+        required: false
+        description: "Path of the openclaw CLI as the rabbit-agent runs it. Default /usr/local/bin/openclaw, otherwise the one on PATH."
+      - name: RABBIT_DIR
+        required: false
+        description: "rabbit-agent install directory. Default ~/.rabbit-agent."
+      - name: IDLE_OK_SECONDS
+        required: false
+        description: "Seconds since the last session activity that still count as healthy. Default 120."
+      - name: LIVE_MAX_AGE
+        required: false
+        description: "Age in seconds after which an open job is a leftover, not a live session. Default 21600."
 ---
 
 # R1 Triage
@@ -24,9 +53,9 @@ wrong layer.
 
 1. Ask the operator to **press PTT on the R1 and say something, right before**
    you run the script — the freshness of the session traffic is the signal.
-2. Run: `bash {skill_dir}/triage.sh`
+2. Run: `bash {baseDir}/triage.sh`
    The script makes one short prompt through the gateway (the ACP probe). If
-   the operator objects to spending a model turn, run `PROBE=0 bash {skill_dir}/triage.sh`.
+   the operator objects to spending a model turn, run `PROBE=0 bash {baseDir}/triage.sh`.
 3. Read the VERDICT line and report it in plain language, with the one action
    that follows. Mention `[WARN]` lines briefly even when the verdict is not
    server-side; they are latent faults.
@@ -36,13 +65,13 @@ wrong layer.
 **SERVER-SIDE PROBLEM** — one of the [FAIL] lines explains it:
 - rabbit-agent not running → if a systemd unit exists: `systemctl --user restart rabbit-agent`;
   otherwise relaunch with `bash ~/.rabbit-agent/install.sh` and recommend the
-  unit in `contrib/rabbit-agent.service` so it survives the next reboot
+  unit `contrib/rabbit-agent.service` from https://github.com/GrewingM/r1-triage so it survives the next reboot
 - openclaw CLI not resolvable → put it on the default PATH; the agent runs
   with a minimal environment and cannot see shell-specific PATHs
 - gateway unhealthy → investigate the gateway; warn the operator that a
   restart interrupts every other agent before suggesting one
 - ACP probe "no explicit owner" → more than one agent is configured and the
-  bridge's sessions have no owner; install `contrib/openclaw-wrapper.sh` as
+  bridge's sessions have no owner; install `contrib/openclaw-wrapper.sh` from https://github.com/GrewingM/r1-triage as
   `/usr/local/bin/openclaw` (regular file, remove the symlink first) so ACP
   sessions are scoped with `--session agent:<id>:<key>`
 - ACP probe timeout → the gateway accepts the session but the model does not

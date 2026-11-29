@@ -12,7 +12,7 @@
 # Tested against: OpenClaw 2026.9.4, rabbit-agent 0.1.17, rabbitOS 2.3
 # License: MIT
 set -u
-VERSION="2.1.0"
+VERSION="2.1.1"
 RABBIT_DIR="${RABBIT_DIR:-$HOME/.rabbit-agent}"
 # The agent resolves `openclaw` through a minimal PATH; /usr/local/bin is what it sees first.
 OPENCLAW_BIN="${OPENCLAW_BIN:-$( [ -x /usr/local/bin/openclaw ] && echo /usr/local/bin/openclaw || command -v openclaw || echo /usr/local/bin/openclaw)}"
@@ -62,7 +62,7 @@ elif crontab -l 2>/dev/null | grep -q "rabbit-agent"; then
   info "rabbit-agent restarted by crontab @reboot (works, but a systemd unit with Restart=always survives self-updates too)"
 else
   warn "rabbit-agent is NOT supervised (no systemd unit, no @reboot crontab): it will not come back after a reboot."
-  echo "       Fix: install the user unit from this repo's contrib/rabbit-agent.service"
+  echo "       Fix: install the user unit contrib/rabbit-agent.service from https://github.com/GrewingM/r1-triage"
 fi
 
 # 1c. Cloud control link, as the agent itself reports it.
@@ -140,7 +140,7 @@ if [ "${AGENTS:-0}" -gt 1 ]; then
   else
     warn "$AGENTS agents configured but $OPENCLAW_BIN does not add --session agent:<id>:<key> to 'acp'."
     echo "       The gateway will refuse R1 prompts with 'session key has no explicit owner'."
-    echo "       Fix: contrib/openclaw-wrapper.sh → /usr/local/bin/openclaw (regular file, not a symlink)."
+    echo "       Fix: install contrib/openclaw-wrapper.sh from https://github.com/GrewingM/r1-triage as /usr/local/bin/openclaw (regular file, not a symlink)."
   fi
 fi
 
