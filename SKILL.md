@@ -55,8 +55,9 @@ wrong layer.
 
 1. Ask the operator to **press PTT on the R1 and say something, right before**
    you run the script — the freshness of the session traffic is the signal.
-2. Run: `bash {baseDir}/triage.sh`
-   By default the script is read-only: it reads process state, unit state, the
+2. Run: `PROBE=0 bash {baseDir}/triage.sh`
+   (`PROBE=0` keeps this first run read-only even if `PROBE=1` is set in the
+   environment or the skill config.) In this mode the script is read-only: it reads process state, unit state, the
    rabbit-agent's status file and logs, and runs `openclaw --version`,
    `gateway health` and `agents list`. It changes nothing and sends no prompt.
 3. Only if the read-only run passes every server check but the R1 still fails,

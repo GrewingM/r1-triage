@@ -50,8 +50,14 @@ esac
 EOF
 chmod +x "$WORK"/bin/*
 
-run() { env PATH="$WORK/bin:$PATH" RABBIT_DIR="$WORK/rabbit" OPENCLAW_BIN="$WORK/bin/openclaw" \
+# PROBE is unset first, so an exported PROBE in the developer's shell cannot leak into a scenario.
+run() { env -u PROBE PATH="$WORK/bin:$PATH" RABBIT_DIR="$WORK/rabbit" OPENCLAW_BIN="$WORK/bin/openclaw" \
         PROBE_TIMEOUT=5 "$@" bash "$WORK/triage.sh" 2>&1; }
+
+# The probe starts OPENCLAW_BIN from python3. A native Windows python3 (Git Bash) cannot execute a
+# shell-script stub, so the end-to-end probe check needs a python3 that can; there it is required.
+if python3 -c 'import subprocess,sys; subprocess.run([sys.argv[1], "--version"], stdout=subprocess.DEVNULL, check=True)' \
+     "$WORK/bin/openclaw" 2>/dev/null; then CAN_EXEC_STUB=1; else CAN_EXEC_STUB=0; fi
 
 # 1. Default run is read-only: no ACP session, no prompt.
 : > "$LOG"
@@ -67,10 +73,13 @@ check "PROBE unset in env still means read-only" '! grep -q "ACP probe:" <<<"$OU
 # 2. PROBE=1 opts in to the live probe.
 : > "$LOG"
 OUT=$(run PROBE=1)
-check "PROBE=1 runs the ACP probe" 'grep -q "ACP probe:" <<<"$OUT"'
-if grep -q "^openclaw acp" "$LOG"; then
-  # Where python3 can exec the stub (Linux), the whole exchange runs.
-  check "PROBE=1 probe answers through the fake gateway" 'grep -q "\[OK\]   ACP probe: prompt answered" <<<"$OUT"'
+if [ "$CAN_EXEC_STUB" = 1 ]; then
+  check "PROBE=1 starts 'openclaw acp'" 'grep -q "^openclaw acp$" "$LOG"'
+  check "PROBE=1 probe succeeds through the fake gateway" 'grep -q "^\[OK\]   ACP probe: prompt answered" <<<"$OUT"'
+  check "PROBE=1 run reports no probe failure" '! grep -q "^\[FAIL\] ACP probe" <<<"$OUT"'
+else
+  check "PROBE=1 attempts the ACP probe" 'grep -q "ACP probe: " <<<"$OUT" && ! grep -q "ACP probe not run" <<<"$OUT"'
+  echo "skip - PROBE=1 end-to-end exchange: this python3 cannot execute a shell-script stub (native Windows python); it runs on Linux"
 fi
 
 # 3. Explicit PROBE=0 stays read-only.
@@ -85,6 +94,7 @@ V_SH=$(grep -oE '^VERSION="[^"]+"' "$WORK/triage.sh" | cut -d'"' -f2)
 V_MD=$(tr -d '\r' < "$ROOT/SKILL.md" | grep -oE '^version: .*' | cut -d' ' -f2)
 check "triage.sh and SKILL.md versions match ($V_SH / $V_MD)" '[ "$V_SH" = "$V_MD" ]'
 check "CHANGELOG has an entry for $V_SH" 'grep -q "^## \[$V_SH\]" "$ROOT/CHANGELOG.md"'
+check "SKILL.md pins PROBE=0 for the first, read-only run" 'grep -qF "Run: \`PROBE=0 bash {baseDir}/triage.sh\`" "$ROOT/SKILL.md"'
 check "SKILL.md asks for the operator's OK before PROBE=1" 'grep -q "only after the operator agrees" "$ROOT/SKILL.md"'
 check "SKILL.md tells the agent not to run fixes itself" 'grep -q "This skill only diagnoses" "$ROOT/SKILL.md"'
 
