@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
 # r1-triage — diagnose why a Rabbit R1 is stuck talking to an OpenClaw gateway.
 #
-# Read-only: makes no changes, restarts nothing, sends nothing.
+# Read-only by default: makes no changes, restarts nothing, sends no prompt.
+# The one exception is opt-in: PROBE=1 runs the live ACP probe (check 5), which
+# connects through the same openclaw binary as the R1 and sends one test prompt. With the
+# multi-agent wrapper, that binary pins the R1's session key, so the prompt and reply also
+# land in the R1 agent's history.
 # Exit code is always 0 — read the VERDICT line.
 #
 # Usage:  bash triage.sh            (press PTT on the R1 first, then run)
 #         RABBIT_DIR=... OPENCLAW_BIN=... bash triage.sh   (override defaults)
-#         PROBE=0 bash triage.sh    (skip the live ACP probe; it costs one short model turn)
+#         PROBE=1 bash triage.sh    (also run the live ACP probe: one session, one test prompt, one model turn)
 #         LIVE_MAX_AGE=21600        (seconds; an open job older than this is a leftover, not a session)
 #
 # Tested against: OpenClaw 2026.9.4, rabbit-agent 0.1.17, rabbitOS 2.3
 # License: MIT
 set -u
-VERSION="2.1.1"
+VERSION="2.2.0"
 RABBIT_DIR="${RABBIT_DIR:-$HOME/.rabbit-agent}"
 # The agent resolves `openclaw` through a minimal PATH; /usr/local/bin is what it sees first.
 OPENCLAW_BIN="${OPENCLAW_BIN:-$( [ -x /usr/local/bin/openclaw ] && echo /usr/local/bin/openclaw || command -v openclaw || echo /usr/local/bin/openclaw)}"
 IDLE_OK_SECONDS="${IDLE_OK_SECONDS:-120}"
-PROBE="${PROBE:-1}"
+PROBE="${PROBE:-0}"   # opt-in: the probe is the only check that sends anything
 PROBE_TIMEOUT="${PROBE_TIMEOUT:-60}"
 NOW_S=$(date +%s)
 FAILS=0; WARNS=0
@@ -62,7 +66,7 @@ elif crontab -l 2>/dev/null | grep -q "rabbit-agent"; then
   info "rabbit-agent restarted by crontab @reboot (works, but a systemd unit with Restart=always survives self-updates too)"
 else
   warn "rabbit-agent is NOT supervised (no systemd unit, no @reboot crontab): it will not come back after a reboot."
-  echo "       Fix: install the user unit contrib/rabbit-agent.service from https://github.com/GrewingM/r1-triage"
+  echo "       Fix: install the user unit https://github.com/GrewingM/r1-triage/blob/main/contrib/rabbit-agent.service"
 fi
 
 # 1c. Cloud control link, as the agent itself reports it.
@@ -140,14 +144,14 @@ if [ "${AGENTS:-0}" -gt 1 ]; then
   else
     warn "$AGENTS agents configured but $OPENCLAW_BIN does not add --session agent:<id>:<key> to 'acp'."
     echo "       The gateway will refuse R1 prompts with 'session key has no explicit owner'."
-    echo "       Fix: install contrib/openclaw-wrapper.sh from https://github.com/GrewingM/r1-triage as /usr/local/bin/openclaw (regular file, not a symlink)."
+    echo "       Fix: install https://github.com/GrewingM/r1-triage/blob/main/contrib/openclaw-wrapper.sh as /usr/local/bin/openclaw (regular file, not a symlink)."
   fi
 fi
 
 # ---------------------------------------------------------------------------
 # 5. Live ACP probe: initialize → session/new → session/prompt through the same
 #    binary the agent uses. Proves the bridge+gateway+model path, independent of Rabbit.
-#    Costs one short model turn; PROBE=0 to skip.
+#    Opt-in (PROBE=1): costs one short model turn and leaves a session record.
 # ---------------------------------------------------------------------------
 PROBE_OK=-1
 if [ "$PROBE" = "1" ] && [ "$CLI_OK" = 1 ] && [ "$GW_OK" = 1 ] && command -v python3 >/dev/null 2>&1; then
@@ -195,7 +199,7 @@ PYEOF
     *) fail "ACP probe: $PROBE_OUT"; PROBE_OK=0 ;;
   esac
 elif [ "$PROBE" != "1" ]; then
-  info "ACP probe skipped (PROBE=0)"
+  info "ACP probe not run (read-only default). With the operator's OK, PROBE=1 runs it: one test prompt, one model turn."
 fi
 
 # ---------------------------------------------------------------------------
@@ -252,7 +256,7 @@ elif [ "$ACTIVE" = 1 ]; then
   echo "         1) Reboot the R1.  2) rabbithole > settings > nodes: remove + register node again."
   echo "         3) If it persists: suspect a Rabbit cloud outage."
 else
-  echo "VERDICT: RABBIT-SIDE — no live session (server checks pass${PROBE_OK:+, ACP probe OK})."
+  echo "VERDICT: RABBIT-SIDE — no live session (server checks pass$( [ "$PROBE_OK" = 1 ] && echo ', ACP probe OK' ))."
   echo "         1) On the R1: swipe to the OpenClaw page, tap 'click to refresh', then PTT."
   echo "         2) Reboot the R1.  3) rabbithole > settings > nodes: remove + register node again."
 fi

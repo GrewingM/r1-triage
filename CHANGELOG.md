@@ -2,6 +2,36 @@
 
 All notable changes to r1-triage. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [2.2.0] - 2026-11-29
+
+In response to the ClawHub security audit of 2.1.1.
+
+### Changed
+- **The live ACP probe is opt-in.** `PROBE` now defaults to `0`, so a plain
+  `bash triage.sh` is read-only as advertised: it changes nothing and sends no
+  prompt. `PROBE=1` runs the probe (one short ACP session, one test prompt, one
+  model turn). SKILL.md tells the agent to offer it only when the read-only run
+  is inconclusive and to run it only after the operator agrees. If you relied on
+  the probe running by default, set `PROBE=1`.
+- The docs no longer call the probe an isolated session. It uses the same
+  `openclaw` binary as the R1, and with the multi-agent wrapper that means the
+  R1's session key: the test prompt and reply appear in the R1 agent's history.
+  The consent text in SKILL.md says so.
+- SKILL.md: the agent only diagnoses. It reports fixes (restarts, re-registering,
+  installing the unit or the wrapper, anything with `sudo`) to the operator and
+  never runs them itself.
+- SKILL.md declares the capabilities the script uses (`permissions: ["shell", "env"]`).
+- Links to the `contrib/` helpers point to GitHub, since the ClawHub package
+  does not include them. README.md and CHANGELOG.md are left out of the ClawHub
+  package too (operator documentation, not used at runtime).
+
+### Fixed
+- The "no live session" verdict said "ACP probe OK" whenever the probe had not
+  run (`PROBE_OK` was -1, which `${PROBE_OK:+...}` treats as set).
+
+### Added
+- Offline tests with stubbed commands: `bash tests/test_triage.sh`.
+
 ## [2.1.1] - 2026-11-29
 
 ### Fixed

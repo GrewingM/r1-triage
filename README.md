@@ -86,7 +86,7 @@ Overrides if your layout differs:
 
 ```bash
 RABBIT_DIR=~/.rabbit-agent OPENCLAW_BIN=/usr/local/bin/openclaw bash triage.sh
-PROBE=0 bash triage.sh            # skip the live ACP probe (it costs one short model turn)
+PROBE=1 bash triage.sh            # also run the live ACP probe (one test prompt, one model turn)
 PROBE_TIMEOUT=90 bash triage.sh   # allow a slow model more time
 LIVE_MAX_AGE=3600 bash triage.sh  # treat open jobs older than 1h as leftovers (default 6h)
 ```
@@ -141,10 +141,15 @@ plain language.
 
 ## Safety
 
-Read-only by design: no restarts, no config changes, nothing sent anywhere.
-The one exception is the ACP probe, which sends a single short prompt through
-your own gateway to your own model (one isolated session, one turn); disable
-it with `PROBE=0`. The skill instructions explicitly tell the assistant **not**
+Read-only by default: no restarts, no config changes, nothing sent anywhere.
+The one exception is the ACP probe, which is off unless you set `PROBE=1`: it
+sends a single short prompt through your own gateway to your own model (one
+turn) and leaves a session record on the gateway. It goes through the same
+`openclaw` binary the R1 uses: with the multi-agent wrapper installed, that
+pins it to the R1's session key, so the prompt and the reply also show up in
+the R1 agent's conversation history.
+The skill tells the assistant to run it only after you agree, and to report
+fixes to you instead of running them (no `sudo`, no restarts, no installs). The skill instructions explicitly tell the assistant **not**
 to restart the gateway as a first move, because that is the common wrong reflex
 and it interrupts every other agent you're running.
 
