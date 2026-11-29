@@ -9,8 +9,11 @@ trap 'rm -rf "$WORK"' EXIT
 PASS=0; FAILED=0
 check() { if eval "$2"; then PASS=$((PASS+1)); echo "ok   - $1"; else FAILED=$((FAILED+1)); echo "FAIL - $1"; fi; }
 
-# The script as bash sees it on Linux (a Windows checkout may have CRLF line ends).
-tr -d '\r' < "$ROOT/triage.sh" > "$WORK/triage.sh"
+# Test the files exactly as shipped: a CR breaks triage.sh under bash on Linux (2.2.0 shipped CRLF).
+cp "$ROOT/triage.sh" "$WORK/triage.sh"
+for f in triage.sh SKILL.md; do
+  check "$f has LF line ends (no CR bytes)" "[ \"\$(tr -cd '\\r' < \"$ROOT/$f\" | wc -c)\" -eq 0 ]"
+done
 
 mkdir -p "$WORK/bin" "$WORK/rabbit/logs"
 LOG="$WORK/calls.log"; : > "$LOG"
@@ -91,7 +94,7 @@ check "RABBIT-SIDE verdict without the probe does not say 'ACP probe OK'" '! gre
 
 # 4. Script and SKILL.md agree on version and on the opt-in.
 V_SH=$(grep -oE '^VERSION="[^"]+"' "$WORK/triage.sh" | cut -d'"' -f2)
-V_MD=$(tr -d '\r' < "$ROOT/SKILL.md" | grep -oE '^version: .*' | cut -d' ' -f2)
+V_MD=$(grep -oE '^version: .*' "$ROOT/SKILL.md" | cut -d' ' -f2)
 check "triage.sh and SKILL.md versions match ($V_SH / $V_MD)" '[ "$V_SH" = "$V_MD" ]'
 check "CHANGELOG has an entry for $V_SH" 'grep -q "^## \[$V_SH\]" "$ROOT/CHANGELOG.md"'
 check "SKILL.md pins PROBE=0 for the first, read-only run" 'grep -qF "Run: \`PROBE=0 bash {baseDir}/triage.sh\`" "$ROOT/SKILL.md"'

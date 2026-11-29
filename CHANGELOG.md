@@ -2,6 +2,20 @@
 
 All notable changes to r1-triage. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [2.2.1] - 2026-11-29
+
+### Fixed
+- `triage.sh` and `SKILL.md` in the ClawHub package had Windows (CRLF) line
+  ends, because 2.2.0 was published from a Windows checkout. Under bash on Linux
+  the carriage returns stop the script before it checks anything
+  (`set: -: invalid option`, then `syntax error near unexpected token $'in\r'`).
+  The files now have LF line ends; the content is otherwise unchanged. If you
+  installed 2.2.0, update, or run `sed -i 's/\r$//' triage.sh`.
+- The repository has a `.gitattributes` (`* text=auto eol=lf`), so every
+  checkout, Windows included, has LF line ends and the published package matches
+  GitHub byte for byte. The tests now check the shipped files for CR bytes
+  instead of stripping them before running.
+
 ## [2.2.0] - 2026-11-29
 
 In response to the ClawHub security audit of 2.1.1.
