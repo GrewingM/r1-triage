@@ -1,0 +1,2 @@
+# Shipped scripts run under bash on Linux: keep LF line ends in every checkout, Windows included.
+* text=auto eol=lf
