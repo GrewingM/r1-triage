@@ -16,7 +16,7 @@
 # Tested against: OpenClaw 2026.9.4, rabbit-agent 0.1.17, rabbitOS 2.3
 # License: MIT
 set -u
-VERSION="2.2.0"
+VERSION="2.2.1"
 RABBIT_DIR="${RABBIT_DIR:-$HOME/.rabbit-agent}"
 # The agent resolves `openclaw` through a minimal PATH; /usr/local/bin is what it sees first.
 OPENCLAW_BIN="${OPENCLAW_BIN:-$( [ -x /usr/local/bin/openclaw ] && echo /usr/local/bin/openclaw || command -v openclaw || echo /usr/local/bin/openclaw)}"
