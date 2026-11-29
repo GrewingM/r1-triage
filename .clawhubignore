@@ -2,3 +2,10 @@
 # and ClawHub publishes every skill as MIT-0.
 contrib/
 LICENSE
+# Operator documentation (manual install steps for contrib/, which needs sudo,
+# and the release history). Not used at runtime; the agent only needs SKILL.md
+# and triage.sh, and ClawHub keeps its own per-version changelog.
+README.md
+CHANGELOG.md
+# Development only
+tests/
