@@ -16,7 +16,7 @@ metadata:
     homepage: https://github.com/GrewingM/r1-triage
     os: ["linux"]
     requires:
-      bins: ["bash", "systemctl", "python3"]
+      bins: ["bash", "systemctl", "pgrep", "python3"]
     envVars:
       - name: PROBE
         required: false
