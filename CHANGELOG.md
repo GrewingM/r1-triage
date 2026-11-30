@@ -2,6 +2,14 @@
 
 All notable changes to r1-triage. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [2.2.2] - 2026-11-30
+
+### Changed
+- Three messages and comments in `triage.sh` said "self-update" when they meant
+  rabbit-agent installing its own updates. They now name rabbit-agent, so they can't
+  be read as the skill changing itself (it never does: `triage.sh` only reads).
+  SkillSpector reported them as self-modification (RA1, HIGH). No behaviour change.
+
 ## [2.2.1] - 2026-11-29
 
 ### Fixed

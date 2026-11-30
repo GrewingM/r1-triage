@@ -8,7 +8,7 @@ description: >
   Runs a read-only triage script and interprets the verdict: server-side fault
   vs Rabbit cloud/device fault, with the specific next action. An optional live
   probe (off by default, only with the operator's OK) sends one test prompt.
-version: 2.2.1
+version: 2.2.2
 allowed-tools: ["exec"]
 permissions: ["shell", "env"]
 user-invocable: true

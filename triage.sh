@@ -16,7 +16,7 @@
 # Tested against: OpenClaw 2026.9.4, rabbit-agent 0.1.17, rabbitOS 2.3
 # License: MIT
 set -u
-VERSION="2.2.1"
+VERSION="2.2.2"
 RABBIT_DIR="${RABBIT_DIR:-$HOME/.rabbit-agent}"
 # The agent resolves `openclaw` through a minimal PATH; /usr/local/bin is what it sees first.
 OPENCLAW_BIN="${OPENCLAW_BIN:-$( [ -x /usr/local/bin/openclaw ] && echo /usr/local/bin/openclaw || command -v openclaw || echo /usr/local/bin/openclaw)}"
@@ -63,7 +63,7 @@ if systemctl --user is-enabled rabbit-agent.service >/dev/null 2>&1; then
       warn "rabbit-agent unit is '${UNIT_STATE:-unknown}'" ;;
   esac
 elif crontab -l 2>/dev/null | grep -q "rabbit-agent"; then
-  info "rabbit-agent restarted by crontab @reboot (works, but a systemd unit with Restart=always survives self-updates too)"
+  info "rabbit-agent restarted by crontab @reboot (works, but a systemd unit with Restart=always also survives rabbit-agent installing its own updates)"
 else
   warn "rabbit-agent is NOT supervised (no systemd unit, no @reboot crontab): it will not come back after a reboot."
   echo "       Fix: install the user unit https://github.com/GrewingM/r1-triage/blob/main/contrib/rabbit-agent.service"
@@ -81,7 +81,7 @@ fi
 
 # 1d. When the agent is down, the reason is usually in its own log - but a
 #     crash-looping agent never writes a status file, so check 1c sees nothing.
-#     The commonest cause after a self-update is a lost pairing: the agent
+#     The commonest cause after rabbit-agent updates itself is a lost pairing: the agent
 #     starts, finds no connection info, exits 0, and systemd restarts it
 #     forever. A process that fails by succeeding looks fine from the outside.
 if [ "$AGENT_OK" = 0 ] && [ -r "$RABBIT_DIR/logs/agent.log" ]; then
@@ -97,7 +97,7 @@ print(last)" 2>/dev/null)
     echo "       last error in agent.log: $(echo "$LASTERR" | head -c 160)"
     case "$LASTERR" in
       *"No connection info"*)
-        fail "agent has LOST ITS PAIRING - a self-update can wipe it"
+        fail "agent has LOST ITS PAIRING - an update of rabbit-agent can wipe it"
         echo "       Fix: take a token from rabbithole > settings > nodes, then:"
         echo "            $RABBIT_DIR/bin/rabbit-agent register --token=XXXX"
         echo "            systemctl --user restart rabbit-agent"
